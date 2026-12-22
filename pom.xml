@@ -58,7 +58,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-aop</artifactId>
         </dependency>
-        <!-- Sessão HTTP no PostgreSQL: no Vercel as instâncias escalam a zero/replicam e a sessão em memória se perderia -->
+        <!-- Sessão HTTP no PostgreSQL: o login sobrevive a reinícios da aplicação -->
         <dependency>
             <groupId>org.springframework.session</groupId>
             <artifactId>spring-session-jdbc</artifactId>
