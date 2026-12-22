@@ -30,8 +30,6 @@ Como as carrancas do Rio São Francisco guardam as embarcações, o projeto foi 
   <img src="docs/screenshots/comprovante.png" alt="Comprovante de transferência" width="70%">
 </div>
 
-<sub>Imagens renderizadas a partir dos templates, com dados fictícios. Para capturar da aplicação em execução: <code>node tools/screenshots.mjs</code>.</sub>
-
 ## Funcionalidades
 
 - Abertura e encerramento de conta, com validação de CPF/CNPJ.
