@@ -1,10 +1,9 @@
-# Carranca Bank — imagem única para Vercel (Container Runtime), Docker Compose e qualquer host de containers.
+# Carranca Bank — imagem da aplicação, usada pelo Docker Compose.
 
 # ---------- Estágio 1: build ----------
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
-# Camada de dependências separada: só é refeita quando o pom.xml muda (não depende de cache mount do BuildKit,
-# que nem todo builder remoto oferece). Os testes rodam no CI (mvn verify); aqui só empacotamos.
+# Camada de dependências separada: só é refeita quando o pom.xml muda (não depende de cache mount do BuildKit). Os testes rodam no CI (mvn verify); aqui só empacotamos.
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
 COPY src ./src
@@ -24,7 +23,7 @@ COPY --from=build --chown=carranca:carranca /app/layers/snapshot-dependencies/ .
 COPY --from=build --chown=carranca:carranca /app/layers/application/ ./
 USER carranca
 
-# Ajustes para partida a frio rápida e pouca memória (instâncias serverless escalam a zero):
+# Ajustes para partida rápida e pouca memória:
 #  - SerialGC + TieredStopAtLevel=1: JVM sobe bem mais rápido e usa menos RAM (suficiente para esta carga);
 #  - -Xshare:auto: usa o CDS padrão do JDK;
 #  - spring.jmx.enabled=false: sem custo de JMX.
@@ -33,7 +32,7 @@ ENV JAVA_OPTS="-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xshare:auto -XX:MaxRAMP
     PORT=8080
 EXPOSE 8080
 
-# Usado pelo Docker Compose; o Vercel ignora HEALTHCHECK.
+# Usado pelo Docker Compose.
 HEALTHCHECK --interval=15s --timeout=3s --start-period=60s --retries=5 \
     CMD wget -qO- http://127.0.0.1:${PORT}/actuator/health | grep -q '"status":"UP"' || exit 1
 
