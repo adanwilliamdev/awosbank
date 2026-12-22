@@ -1,8 +1,7 @@
 -- =====================================================================
 -- Sessões HTTP persistidas (Spring Session JDBC).
 --
--- Em deploy serverless (Vercel) as instâncias escalam a zero e podem ser várias ao mesmo tempo:
--- com a sessão só em memória o cliente seria deslogado a cada reinício/troca de instância.
+-- Com a sessão só em memória o cliente seria deslogado a cada reinício da aplicação.
 -- Esquema oficial do spring-session-jdbc para PostgreSQL.
 -- =====================================================================
 
