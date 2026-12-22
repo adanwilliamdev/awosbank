@@ -11,5 +11,3 @@ target/
 !.env.example
 docker-compose*.yml
 README.md
-vercel.json
-.vercelignore
