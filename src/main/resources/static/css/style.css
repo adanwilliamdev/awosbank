@@ -1,5 +1,5 @@
 /* ============================================================
-   AWOS Bank — Identidade institucional
+   Carranca Bank — Identidade institucional
    Azul-marinho sólido · latão como único acento · superfícies claras
    Tipografia: IBM Plex Sans (interface e números) + Source Serif 4 (marca e títulos)
    ============================================================ */
@@ -211,38 +211,38 @@ label.form-label {
 .quick-action:hover i { background: var(--navy-900); color: #fff; }
 
 /* ---------- Navbar ---------- */
-.navbar-awos {
+.navbar-carranca {
     position: sticky; top: 0; z-index: 40;
     background: var(--navy-900);
     border-bottom: 3px solid var(--brass);
     padding: .55rem 0;
 }
-.navbar-awos .navbar-brand { color: #fff; gap: 12px; }
+.navbar-carranca .navbar-brand { color: #fff; gap: 12px; }
 .brand-text {
     font-family: var(--font-serif); font-weight: 700; letter-spacing: .005em;
     font-size: 1.3rem; line-height: 1; color: #fff;
 }
 .brand-sub { font-family: var(--font-serif); font-weight: 400; margin-left: .3em; color: var(--brass-light); }
-.navbar-awos .nav-link {
+.navbar-carranca .nav-link {
     display: flex; align-items: center; gap: 8px;
     color: rgba(255, 255, 255, .78); font-weight: 500; font-size: .92rem;
     padding: .65rem 1rem; margin: 0 2px; border-radius: 0;
     border-bottom: 3px solid transparent; margin-bottom: -.55rem; padding-bottom: calc(.65rem + .55rem - 3px);
 }
-.navbar-awos .nav-link i { margin: 0; font-size: .95rem; }
-.navbar-awos .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .06); }
-.navbar-awos .nav-link.active { color: #fff; border-bottom-color: var(--brass); font-weight: 600 !important; }
-.navbar-awos .navbar-toggler { border-color: rgba(255, 255, 255, .35); }
-.navbar-awos .navbar-toggler-icon { filter: invert(1); }
-.navbar-awos .navbar-toggler:focus { box-shadow: 0 0 0 3px rgba(211, 176, 106, .45); }
+.navbar-carranca .nav-link i { margin: 0; font-size: .95rem; }
+.navbar-carranca .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .06); }
+.navbar-carranca .nav-link.active { color: #fff; border-bottom-color: var(--brass); font-weight: 600 !important; }
+.navbar-carranca .navbar-toggler { border-color: rgba(255, 255, 255, .35); }
+.navbar-carranca .navbar-toggler-icon { filter: invert(1); }
+.navbar-carranca .navbar-toggler:focus { box-shadow: 0 0 0 3px rgba(211, 176, 106, .45); }
 .nav-username { color: #fff; font-weight: 500; }
-.awos-logo { display: inline-flex; line-height: 0; }
-.awos-logo .logo-box {
+.carranca-logo { display: inline-flex; line-height: 0; }
+.carranca-logo .logo-box {
     display: inline-flex; align-items: center; justify-content: center;
     background: #fff; color: var(--navy-900); border-bottom: 3px solid var(--brass);
     border-radius: var(--radius-sm);
 }
-.awos-logo .logo-mark { font-family: var(--font-serif); font-weight: 700; line-height: 1; }
+.carranca-logo .logo-mark { font-family: var(--font-serif); font-weight: 700; line-height: 1; }
 
 .status-pill {
     display: inline-flex; align-items: center; gap: 6px;
@@ -261,8 +261,8 @@ label.form-label {
     width: 64px; height: 64px; border-radius: var(--radius-md); font-size: 1.3rem; font-weight: 700;
     background: var(--navy-900); border: 0; border-bottom: 4px solid var(--brass); font-family: var(--font-serif);
 }
-.navbar-awos .btn-outline-metal { border: 0; padding: 6px 8px; background: transparent; color: rgba(255, 255, 255, .8); }
-.navbar-awos .btn-outline-metal:hover { color: #fff; background: rgba(255, 255, 255, .12); }
+.navbar-carranca .btn-outline-metal { border: 0; padding: 6px 8px; background: transparent; color: rgba(255, 255, 255, .8); }
+.navbar-carranca .btn-outline-metal:hover { color: #fff; background: rgba(255, 255, 255, .12); }
 
 .notification-btn {
     position: relative; color: rgba(255, 255, 255, .8); font-size: 1rem; background: none; border: none;
@@ -479,8 +479,8 @@ body.app-shell > .container { flex: 1 0 auto; }
     * { transition: none !important; }
 }
 @media (max-width: 991.98px) {
-    .navbar-awos .nav-link { margin-bottom: 0; padding-bottom: .65rem; border-bottom: 0; border-left: 3px solid transparent; }
-    .navbar-awos .nav-link.active { border-left-color: var(--brass); }
+    .navbar-carranca .nav-link { margin-bottom: 0; padding-bottom: .65rem; border-bottom: 0; border-left: 3px solid transparent; }
+    .navbar-carranca .nav-link.active { border-left-color: var(--brass); }
 }
 @media (max-width: 575.98px) {
     .toast-container { left: 12px; right: 12px; }
