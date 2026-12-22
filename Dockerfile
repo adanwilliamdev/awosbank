@@ -1,4 +1,4 @@
-# AWOS Bank — imagem única para Vercel (Container Runtime), Docker Compose e qualquer host de containers.
+# Carranca Bank — imagem única para Vercel (Container Runtime), Docker Compose e qualquer host de containers.
 
 # ---------- Estágio 1: build ----------
 FROM maven:3.9-eclipse-temurin-17 AS build
@@ -15,14 +15,14 @@ RUN mvn -B -q -DskipTests package \
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
-RUN addgroup -S awos && adduser -S awos -G awos
+RUN addgroup -S carranca && adduser -S carranca -G carranca
 
 # Camadas do Spring Boot, da que menos muda para a que mais muda: melhor cache de imagem e pull mais rápido.
-COPY --from=build --chown=awos:awos /app/layers/dependencies/ ./
-COPY --from=build --chown=awos:awos /app/layers/spring-boot-loader/ ./
-COPY --from=build --chown=awos:awos /app/layers/snapshot-dependencies/ ./
-COPY --from=build --chown=awos:awos /app/layers/application/ ./
-USER awos
+COPY --from=build --chown=carranca:carranca /app/layers/dependencies/ ./
+COPY --from=build --chown=carranca:carranca /app/layers/spring-boot-loader/ ./
+COPY --from=build --chown=carranca:carranca /app/layers/snapshot-dependencies/ ./
+COPY --from=build --chown=carranca:carranca /app/layers/application/ ./
+USER carranca
 
 # Ajustes para partida a frio rápida e pouca memória (instâncias serverless escalam a zero):
 #  - SerialGC + TieredStopAtLevel=1: JVM sobe bem mais rápido e usa menos RAM (suficiente para esta carga);
