@@ -1,312 +1,157 @@
-# 🏦 AWOS Bank — Internet Banking
+<div align="center">
 
-Sistema de **Internet Banking desenvolvido em Java e Spring Boot**, com interface web moderna, autenticação segura e funcionalidades para gerenciamento de conta bancária, transações e chaves PIX.
+# Carranca Bank
 
-O projeto simula a experiência de um banco digital, combinando processamento no backend com uma interface responsiva desenvolvida com Thymeleaf e Bootstrap.
+**Internet banking em Java e Spring Boot, com foco em segurança e consistência das transações.**
 
-🌐 **Demo online:** [https://awosbank.vercel.app/](https://awosbank.vercel.app/)
+Como as carrancas do Rio São Francisco guardam as embarcações, o projeto foi pensado para proteger cada operação.
 
+[![CI/CD](https://github.com/adanwilliamdev/carranca-bank/actions/workflows/ci.yml/badge.svg)](https://github.com/adanwilliamdev/carranca-bank/actions/workflows/ci.yml)
+![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2-6DB33F?logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-![Java](https://img.shields.io/badge/Java-17-orange?style=flat&logo=openjdk) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.5-6DB33F?style=flat&logo=springboot) ![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3.1-005F0F?style=flat&logo=thymeleaf) ![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=flat&logo=bootstrap) ![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=flat&logo=javascript) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat&logo=postgresql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat&logo=docker&logoColor=white) ![OpenAPI](https://img.shields.io/badge/OpenAPI-Swagger-85EA2D?style=flat&logo=swagger&logoColor=black) ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=flat&logo=githubactions&logoColor=white)
+</div>
 
----
+> Projeto fictício de estudo. Não é uma instituição financeira: não informe dados reais.
 
-## ✨ Funcionalidades
+![Painel da conta](docs/screenshots/dashboard.png)
 
-### 🔐 Autenticação e segurança
-- Cadastro e login de clientes.
-- Criptografia de senhas com BCrypt.
-- Proteção de rotas com Spring Security.
-- Controle de acesso às funcionalidades da aplicação.
+## Telas
 
-### 📊 Dashboard bancário
-- Visualização do saldo da conta.
-- Opção para ocultar e exibir o saldo.
-- Gráfico de entradas e saídas com Chart.js.
-- Ações dinâmicas utilizando AJAX e Fetch API.
+| Login | Extrato |
+|---|---|
+| ![Login](docs/screenshots/login.png) | ![Extrato](docs/screenshots/extrato.png) |
+| **Chaves PIX** | **Atividade da conta** |
+| ![Chaves PIX](docs/screenshots/pix.png) | ![Histórico de atividade](docs/screenshots/atividade.png) |
 
-### 🔁 Transferências idempotentes
-- Um duplo clique ou um *retry* de rede **não gera duas transferências**. A API aceita o header `Idempotency-Key` em `POST /api/transferencia`; o formulário web envia um token oculto, gerado a cada abertura da tela.
-- A chave (até 64 caracteres: letras, números, `.` `_` `:` `-`) fica na coluna `transacoes.chave_idempotencia`, com `UNIQUE (conta_origem_id, chave_idempotencia)` (migration `V4`). Repetir a mesma chave devolve a transferência original — **mesmo comprovante, sem novo débito** — inclusive se o saldo já não cobrir o valor.
-- Reutilizar a chave com outro valor, destino ou tipo é recusado (`400`).
-- A consulta da chave acontece **depois do lock pessimista** da conta de origem: requisições idênticas simultâneas são serializadas e só a primeira grava; a constraint única é a última barreira no banco.
-- Sem `Idempotency-Key` a chamada funciona como antes (sem essa proteção).
+<div align="center">
+  <img src="docs/screenshots/comprovante.png" alt="Comprovante de transferência" width="70%">
+</div>
 
-```bash
-curl -X POST http://localhost:8080/api/transferencia \
-  -H "Idempotency-Key: $(uuidgen)" -H "Content-Type: application/json" \
-  -d '{"numeroContaDestino":"123456-7","valor":100.00,"tipo":"PIX","senha":"***"}'
+<sub>Imagens renderizadas a partir dos templates, com dados fictícios. Para capturar da aplicação em execução: <code>node tools/screenshots.mjs</code>.</sub>
+
+## Funcionalidades
+
+- Abertura e encerramento de conta, com validação de CPF/CNPJ.
+- Depósito, saque e transferência por PIX (chave ou conta) e TED.
+- Painel com saldo, gráfico de entradas e saídas e notificações.
+- Extrato com filtros e comprovante imprimível.
+- Cadastro e remoção de chaves PIX (até 5 por conta).
+- Histórico de atividade, com filtro de falhas.
+
+## Decisões de engenharia
+
+| Problema | Solução |
+|---|---|
+| Duas operações disputando o mesmo saldo | Lock pessimista, sempre em ordem de ID para evitar deadlock |
+| Duplo clique ou reenvio de rede | `Idempotency-Key` com constraint única no banco |
+| Sessão sequestrada movimentando dinheiro | Senha exigida em transferência, saque, troca de e-mail e encerramento |
+| Adivinhação de senha | Bloqueio por conta (5 falhas em 15 min) e rate limit por IP |
+| Chave PIX em nome de terceiro | CPF, e-mail e telefone precisam ser os do próprio cadastro |
+| Sessão antiga após troca de e-mail ou encerramento | Todas as sessões do login são encerradas |
+| Rastreabilidade | Auditoria *append-only*, protegida por trigger no PostgreSQL |
+| Vazamento de detalhes internos | Erros inesperados retornam só um código de ocorrência |
+| Servidor em UTC | Aplicação fixada em `America/Sao_Paulo` |
+
+**Limite conhecido:** não há envio de código por e-mail ou SMS. A chave PIX confere o dado com o cadastro, mas não prova a posse do e-mail ou telefone.
+
+## Tecnologias
+
+| Camada | Ferramentas |
+|---|---|
+| Backend | Java 17, Spring Boot 3.2, Spring Security, Spring Data JPA, Spring Session |
+| Banco | PostgreSQL 16, Flyway |
+| Interface | Thymeleaf, Bootstrap 5.3, Chart.js, JavaScript |
+| Testes | JUnit 5, Mockito, Testcontainers, JaCoCo |
+| Infraestrutura | Docker, Docker Compose, GitHub Actions |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    B[Navegador] --> S[Spring Security<br/>+ rate limit]
+    S --> W[Controllers web<br/>Thymeleaf]
+    S --> A[API REST]
+    W --> N[Serviços<br/>regras de negócio]
+    A --> N
+    N --> R[Repositórios JPA]
+    R --> D[(PostgreSQL)]
+    N -. aspecto @Auditado .-> D
 ```
 
-### 🛡️ Proteção contra força bruta
-- **Login:** após **5 senhas erradas em 15 minutos** a conta fica bloqueada por **15 minutos** — nesse período nem a senha correta entra (o Spring Security recusa com `LockedException` antes de conferir a senha). O login correto zera a contagem.
-- **Senha de confirmação das operações** (`POST /api/transferencia`, formulário de transferência e `POST /api/conta/encerrar`): mesma regra. Uma sessão roubada não consegue testar senhas indefinidamente; durante o bloqueio a resposta é `400` com o tempo restante.
-- Os dois contadores são **independentes**: errar no login não trava quem já está logado, e vice-versa.
-- A resposta do login é a mesma para e-mail inexistente, senha errada e conta bloqueada (`/login?error`), então o bloqueio **não revela** se uma conta existe.
-- Contadores ficam em `usuarios` (migration `V5`) e são atualizados com **`UPDATE` atômico** — seguros com várias instâncias e requisições paralelas. Não dependem da auditoria (que é "melhor esforço"); os logins que falharam continuam registrados nela.
-- Limites configuráveis: `SEGURANCA_MAX_TENTATIVAS`, `SEGURANCA_JANELA_MINUTOS`, `SEGURANCA_BLOQUEIO_MINUTOS` (`awosbank.seguranca.*` no `application.yml`).
+## Como executar
 
-### 🚦 Rate limiting por IP
-- Complementa o bloqueio por conta: limita **quantas requisições um mesmo IP** faz em `POST /login`, `POST /cadastro` (padrão **10 por minuto**) e em `/api/**` (padrão **120 por minuto**). Isso barra quem testa uma senha em várias contas, algo que o bloqueio por conta sozinho não vê.
-- Janela deslizante em memória. Requisições recusadas **não** entram na contagem, então o bloqueio não se prolonga sozinho: acaba quando a requisição aceita mais antiga sai da janela.
-- Na API a resposta é `429` com o header `Retry-After` e o envelope JSON padrão; nos formulários web o cliente volta para `/login?limite` ou `/cadastro?limite` com um aviso, e a senha nem chega a ser conferida.
-- O filtro roda **dentro da cadeia do Spring Security**, antes do filtro de login (um filtro de servlet comum rodaria depois e nunca veria o `POST /login`).
-- Configurável: `RATE_LIMIT_HABILITADO`, `RATE_LIMIT_MAX_AUTENTICACAO`, `RATE_LIMIT_MAX_API`, `RATE_LIMIT_JANELA_SEGUNDOS` (`awosbank.seguranca.rate-limit.*`).
-- O IP é o `getRemoteAddr()`. Atrás de proxy reverso defina `FORWARD_HEADERS_STRATEGY=framework`; sem isso todos os clientes aparecem com o IP do proxy e dividem o mesmo limite.
-- **Limitação:** o estado fica na memória da instância. Com N instâncias o limite efetivo vira N × o configurado; para um limite global, troque o armazenamento por Redis.
-
-### 💳 Extrato bancário
-- Consulta ao histórico de transações.
-- Filtros por período, com data inicial e final.
-- Filtragem por tipo de transação.
-- Visualização organizada das movimentações financeiras.
-
-### 🔑 Gerenciamento de chaves PIX
-- Cadastro de chaves PIX.
-- Consulta, edição e exclusão de chaves.
-- Interface para gerenciamento das chaves vinculadas ao cliente.
-
-### 👤 Perfil do cliente
-- Visualização e atualização de dados cadastrais.
-- Máscaras dinâmicas para campos de formulário.
-- Interface intuitiva para edição de informações.
-- **Exclusão (encerramento) da conta bancária**: exige senha e saldo zerado (`POST /api/conta/encerrar`). A conta fica `ENCERRADA` e o histórico de transações é preservado; login e chaves PIX são removidos.
-
-### 🔔 Notificações
-- O sino da barra superior abre um painel com as últimas movimentações da conta (`GET /api/notificacoes`), com indicador de não lidas.
-
-### 🕵️ Histórico de auditoria
-- Registro de **cadastro, login (sucesso e falha), transferências, depósitos, saques, alterações de perfil, chaves PIX e encerramento de conta**.
-- Tentativas que **falham** (saldo insuficiente, senha incorreta…) também ficam registradas — gravadas em transação própria, então sobrevivem ao rollback da operação.
-- Cada registro guarda usuário, ação, resultado, detalhes e IP de origem. **Nunca** senhas.
-- O histórico pertence ao **ID do usuário** (`auditoria.usuario_id`), não ao e-mail: ao encerrar a conta o e-mail é liberado, e quem se cadastrar depois com ele **não** herda o histórico anterior. O registro do encerramento é preservado (sem FK, vinculado ao ID da conta encerrada).
-- Tabela *append-only*: um trigger do PostgreSQL bloqueia `UPDATE` e `DELETE`.
-- Consulta pelo próprio cliente em `GET /api/auditoria` e na tela **Atividade** (`/auditoria`, item "Atividade" do menu): lista paginada, com filtro "Somente falhas" para o cliente reconhecer acessos e tentativas que não foram dele.
-
-### 🧾 Comprovantes e tratamento de erros
-- Geração de comprovantes de transações.
-- Exibição de recibos em modal.
-- Suporte à impressão de comprovantes.
-- Páginas personalizadas para erros HTTP 404 e 500.
-- **Cadastro e troca de e-mail à prova de corrida:** a checagem prévia dá a mensagem amigável no caminho comum; se duas requisições passarem juntas por ela, a constraint `UNIQUE` do banco decide e quem perde recebe o mesmo erro de negócio ("Email já cadastrado", "CPF/CNPJ já cadastrado") em vez da página de erro inesperado.
-- **Erros inesperados nunca expõem detalhes internos:** o usuário (página web ou JSON da API) recebe uma mensagem genérica com um **código de ocorrência**; o stack trace completo vai para o log (`ERROR`) com o mesmo código, para o suporte localizar o problema. Erros de negócio continuam com a mensagem original, e erros do cliente (400/404/405, acesso negado) mantêm o status HTTP correto em vez de virarem 500.
-
----
-
-## 🛠️ Tecnologias utilizadas
-
-| Categoria | Tecnologias |
-|---|---|
-| Linguagem | Java 17 |
-| Framework | Spring Boot 3.2.5 |
-| Aplicação web | Spring Web |
-| Segurança | Spring Security, BCrypt |
-| Persistência | Spring Data JPA, Hibernate |
-| Banco de dados | PostgreSQL 16 + Flyway (migrations versionadas) |
-| API docs | springdoc-openapi (Swagger UI) |
-| Testes | JUnit 5, Mockito, Spring Boot Test, Testcontainers, JaCoCo |
-| Infra / CI | Docker, Docker Compose, GitHub Actions |
-| Validação | Spring Boot Validation |
-| Templates | Thymeleaf |
-| Estilização | Bootstrap 5.3, CSS |
-| Interatividade | JavaScript, Fetch API, AJAX |
-| Gráficos | Chart.js |
-| Produtividade | Lombok |
-| Build | Maven |
-
----
-
-## 🏗️ Arquitetura
-
-A aplicação utiliza uma arquitetura baseada no ecossistema Spring Boot, separando as responsabilidades entre a camada web, a lógica de negócio e a persistência de dados.
-
-- **Controllers:** recebem e processam as requisições HTTP.
-- **Services:** concentram as regras de negócio.
-- **Repositories:** realizam as operações de persistência com Spring Data JPA.
-- **Entities:** representam as entidades persistidas no banco de dados.
-- **Templates:** renderizam as páginas utilizando Thymeleaf.
-- **Spring Security:** gerencia a autenticação e a autorização.
-
----
-
-## 🚀 Como executar localmente
-
-### Opção 1 — Docker Compose (mais simples)
-
-Pré-requisito: Docker com Compose v2.
+Com Docker e Compose v2:
 
 ```bash
-git clone https://github.com/adanwilliamdev/awosbank.git
-cd awosbank
+git clone https://github.com/adanwilliamdev/carranca-bank.git
+cd carranca-bank
 docker compose up -d --build
 ```
 
-- Aplicação: <http://localhost:8080>
-- Swagger UI: <http://localhost:8080/swagger-ui.html>
-- Health: <http://localhost:8080/actuator/health>
+| Endereço | O que é |
+|---|---|
+| <http://localhost:8080> | Aplicação |
+| <http://localhost:8080/swagger-ui.html> | Documentação da API (perfil `dev`) |
+| <http://localhost:8080/actuator/health> | Saúde |
 
-Para trocar senha do banco, portas ou perfil, copie `.env.example` para `.env` e ajuste. Para parar e apagar os dados: `docker compose down -v`.
+**Conta de demonstração** (perfil `dev`): `cliente@carrancabank.com` / `123456`
 
-### Opção 2 — Maven + só o banco no Docker
+Para rodar pela IDE (Java 17 e Maven): `docker compose up -d db` e depois `mvn spring-boot:run`.
 
-Pré-requisitos: Java 17+, Maven e Docker.
+### Configuração
 
-```bash
-docker compose up -d db      # PostgreSQL em localhost:5432
-mvn spring-boot:run          # perfil "dev": cria o schema via Flyway e semeia o usuário de demonstração
-```
+Copie `.env.example` para `.env` e ajuste.
 
-O schema é criado e versionado pelo **Flyway** (`src/main/resources/db/migration`). O Hibernate roda com `ddl-auto=validate`: se uma entidade divergir das migrations, a aplicação não sobe. Para mudar o banco, crie uma nova migration (a próxima é a `V6__descricao.sql`) — nunca edite uma já aplicada.
-
-### Variáveis de ambiente
-
-| Variável | Padrão (dev) | Descrição |
+| Variável | Padrão | Descrição |
 |---|---|---|
-| `SPRING_PROFILES_ACTIVE` | `dev` | `dev` (demo + Swagger) ou `prod` |
-| `DB_URL` | `jdbc:postgresql://localhost:5432/awosbank` | URL JDBC |
-| `DB_USERNAME` / `DB_PASSWORD` | `awosbank` / `awosbank` | **Obrigatórias, sem padrão, no perfil `prod`** |
-| `FORWARD_HEADERS_STRATEGY` | `none` | Use `framework` atrás de proxy reverso (IP real na auditoria) |
+| `SPRING_PROFILES_ACTIVE` | `dev` | `prod` desliga o Swagger e a conta de demonstração |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/carrancabank` | URL JDBC |
+| `DB_USERNAME` / `DB_PASSWORD` | `carrancabank` | Obrigatórias em `prod` |
+| `FORWARD_HEADERS_STRATEGY` | `none` (`framework` em `prod`) | IP real atrás de proxy |
+| `SEGURANCA_MAX_TENTATIVAS` | `5` | Falhas até o bloqueio |
+| `RATE_LIMIT_MAX_API` | `120` | Requisições por IP por minuto em `/api` |
 
-> **Produção:** use `SPRING_PROFILES_ACTIVE=prod` atrás de HTTPS (o cookie de sessão é `Secure`). O perfil `prod` desliga o Swagger e não cria usuário de demonstração.
->
-> **Já tinha dados do H2/`ddl-auto=update`?** O H2 era em memória, então não há o que migrar. Se você usava um PostgreSQL criado pelo Hibernate, rode o Flyway com baseline na V1 (`spring.flyway.baseline-version=1` + `baseline-on-migrate=true`) para ele aplicar apenas a V2.
+## API
 
----
+A API usa a sessão do login web e proteção CSRF.
 
-## ▲ Deploy no Vercel
+| Método | Rota | Ação |
+|---|---|---|
+| `POST` | `/api/transferencia` | Transferir (aceita `Idempotency-Key`) |
+| `POST` | `/api/deposito` | Depositar |
+| `POST` | `/api/saque` | Sacar (`valor` e `senha`) |
+| `GET` | `/api/comprovante/{codigo}` | Consultar comprovante |
+| `GET` `POST` | `/api/pix/keys` | Listar e cadastrar chaves |
+| `DELETE` | `/api/pix/keys/{id}` | Remover chave |
+| `GET` | `/api/notificacoes` | Últimas movimentações |
+| `GET` | `/api/auditoria` | Histórico paginado |
+| `POST` | `/api/conta/encerrar` | Encerrar a conta |
 
-O Vercel executa a aplicação como **container** (Container Runtime, beta) a partir do `Dockerfile` da raiz. O banco **não** roda no Vercel: use um PostgreSQL gerenciado (ex.: [Neon](https://neon.tech), região `sa-east-1` combina com `gru1`, configurada em `vercel.json`).
-
-1. Crie o banco e copie host, usuário e senha.
-2. Suba o repositório no GitHub e importe em **vercel.com/new** (o preset *Container* é detectado pelo `Dockerfile`).
-3. Em **Settings → Environment Variables**, defina:
-
-| Variável | Valor |
-| --- | --- |
-| `PORT` | `8080` (o padrão do Vercel é 80; a imagem roda sem root) |
-| `SPRING_PROFILES_ACTIVE` | `prod` |
-| `DB_URL` | `jdbc:postgresql://<host>/<banco>?sslmode=require` |
-| `DB_USERNAME` / `DB_PASSWORD` | credenciais do banco |
-
-4. Faça o deploy. O Flyway cria o schema (inclusive as tabelas de sessão, `V6`) na primeira subida.
-
-**O que foi ajustado para o Vercel**
-- Sessão HTTP no PostgreSQL (Spring Session JDBC): sem isso o cliente seria deslogado sempre que a instância reiniciasse ou outra assumisse.
-- `server.port` lê `PORT`; encerramento gracioso (o Vercel envia `SIGTERM` com 30 s de tolerância); `X-Forwarded-*` respeitado no perfil `prod` (IP real na auditoria e redirects em HTTPS).
-- Pool de conexões pequeno (`DB_POOL_MAX`, padrão 5) para não esgotar o limite do banco gerenciado.
-- Imagem com camadas do Spring Boot e JVM ajustada para partida a frio (SerialGC, C1).
-
-**Limitações a conhecer**
-- Sem tráfego por 5 min em produção a instância é desligada; a próxima requisição paga a partida da JVM (alguns segundos).
-- O rate limit por IP é em memória: vale por instância, não global. A proteção contra força bruta (no banco) é global.
-- O perfil `prod` não cria o usuário de demonstração (só o `dev` cria).
-
----
-
-## 📖 Documentação da API (Swagger / OpenAPI)
-
-Com a aplicação rodando (perfil `dev`):
-
-- **Swagger UI:** <http://localhost:8080/swagger-ui.html>
-- **OpenAPI JSON:** <http://localhost:8080/v3/api-docs>
-
-A API usa a sessão do login web: entre em `/login` no mesmo navegador e use *Try it out*. Os endpoints estão agrupados em **Transações**, **Chaves PIX** e **Auditoria**.
-
-## 🧪 Testes
+## Testes e CI
 
 ```bash
-mvn test       # unitários + integração (H2 em memória) — rápido
-mvn verify     # + relatório de cobertura (target/site/jacoco/index.html)
+mvn verify   # testes e relatório de cobertura em target/site/jacoco
 ```
 
-| Tipo | Classes |
-|---|---|
-| Unitários (JUnit 5 + Mockito) | `TransacaoServiceTest`, `UsuarioServiceTest`, `ContaServiceTest`, `PixKeyServiceTest`, `AuditoriaServiceTest`, `AuditoriaAspectTest`, `TratamentoDeErrosTest`, `DocumentoValidatorTest`, `RateLimitServiceTest` |
-| Repositórios (`@DataJpaTest`) | `RepositoriosJpaTest` |
-| Integração (contexto Spring completo) | `ApiIntegrationTest`, `ForcaBrutaIntegrationTest`, `AuditoriaIntegrationTest`, `ErroInesperadoIntegrationTest`, `SegurancaWebTest`, `TransferenciaConcorrenciaTest`, `CadastroConcorrenteTest`, `RateLimitIntegrationTest`, `AuditoriaWebTest` |
-| Integração com **PostgreSQL real** (Testcontainers) | `PostgresMigrationTest` — valida as migrations contra as entidades, locks, constraints, corrida de cadastro (e-mail/CPF duplicados), o trigger da auditoria, o backfill da `V3` e a unicidade da chave de idempotência (`V4`). Pulado automaticamente se não houver Docker. |
+Os testes de integração com PostgreSQL usam Testcontainers e são pulados sem Docker. O GitHub Actions roda os testes, um smoke test com Docker Compose e publica a imagem no GitHub Container Registry.
 
-## 🔄 CI/CD
+## Deploy
 
-O workflow `.github/workflows/ci.yml` roda a cada push/PR:
+A imagem do `Dockerfile` roda em qualquer host de containers, com um PostgreSQL gerenciado. No Vercel (Container Runtime, região `gru1`), defina `PORT=8080`, `SPRING_PROFILES_ACTIVE=prod`, `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`. O rate limit é em memória, então vale por instância.
 
-1. **Build e testes** — `mvn verify` (Java 17), com relatórios de teste e cobertura como artefatos.
-2. **Smoke test** — sobe o `docker compose` e confere `/actuator/health`, `/login` e o OpenAPI.
-3. **Publicação (CD)** — em push na `main` ou tag `v*`, publica a imagem no GitHub Container Registry (`ghcr.io/<usuario>/awosbank`) com tags `latest`, `sha` e versão.
+## Próximos passos
 
-Para implantar a imagem publicada num servidor: defina `APP_IMAGE=ghcr.io/<usuario>/awosbank:latest` no `.env` e rode `docker compose pull app && docker compose up -d`.
+- Confirmação do destinatário antes da transferência.
+- Verificação de e-mail e telefone por código.
+- Troca e recuperação de senha.
+- Paginação e exportação do extrato.
+- Ledger de partidas dobradas.
+- Atualização para Spring Boot 4 e Java 21.
 
-O Dependabot (`.github/dependabot.yml`) abre PRs semanais para Maven, GitHub Actions e Docker.
+## Autor
 
----
-
-## 🔑 Credenciais de teste
-
-Caso os dados de demonstração estejam configurados na aplicação:
-
-| Campo | Credencial |
-|---|---|
-| E-mail | `cliente@awosbank.com` |
-| Senha | `123456` |
-
-> **Importante:** as credenciais só funcionarão se o usuário de demonstração for criado ou carregado pela aplicação. Utilize dados fictícios exclusivamente para testes.
-
----
-
-## 🎯 Objetivos do projeto
-
-O AWOS Bank foi desenvolvido para praticar e demonstrar conhecimentos em:
-
-- Desenvolvimento backend com Java e Spring Boot.
-- Criação de aplicações web com arquitetura MVC.
-- Autenticação e autorização com Spring Security.
-- Persistência de dados com JPA e Hibernate.
-- Desenvolvimento de interfaces com Thymeleaf e Bootstrap.
-- Integração entre frontend e backend.
-- Manipulação assíncrona de requisições HTTP.
-- Validação de dados e tratamento de exceções.
-- Organização e manutenção de aplicações Java.
-
----
-
-## ✅ Melhorias implementadas
-
-- [x] Migração do H2 para PostgreSQL (com migrations Flyway).
-- [x] Testes automatizados com JUnit e Mockito.
-- [x] Implementação de testes de integração (inclusive com PostgreSQL via Testcontainers).
-- [x] Dockerização da aplicação (Dockerfile multi-stage + Docker Compose).
-- [x] Documentação da API com Swagger/OpenAPI.
-- [x] Histórico de auditoria das operações.
-- [x] Idempotência nas transferências (`Idempotency-Key` + constraint única).
-- [x] Bloqueio temporário contra força bruta (login e senha de confirmação).
-- [x] Rate limiting por IP (login, cadastro e API).
-- [x] Tela web para o histórico de auditoria ("Atividade").
-- [x] Pipeline de integração e entrega contínuas (CI/CD).
-
-## 🔮 Próximos passos
-
-- [ ] Autenticação por token (JWT) para a API, além da sessão web.
-- [ ] Notificar o titular (e-mail) quando a conta for bloqueada por força bruta.
-- [ ] Rate limit distribuído (Redis) para quando houver mais de uma instância.
-- [ ] Auditar também as recusas por rate limit (hoje vão só para o log).
-
----
-
-## ⚠️ Aviso
-
-Este projeto tem finalidade **educacional e demonstrativa**. Não utilize dados bancários reais nem o disponibilize como serviço financeiro de produção sem implementar e auditar os controles de segurança, as regras de negócio e os requisitos regulatórios necessários.
-
----
-
-## 👨‍💻 Autor
-
-**Adan William Oliveira Santos**
-
-Desenvolvedor com foco em Java, Spring Boot e desenvolvimento backend.
-
-[![GitHub](https://img.shields.io/badge/GitHub-adanwilliamdev-181717?style=flat&logo=github)](https://github.com/adanwilliamdev)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Perfil-0A66C2?style=flat&logo=linkedin)](https://www.linkedin.com/in/adan-william-9593163b7/)
-
----
-
-⭐ Se este projeto foi útil ou interessante, considere deixar uma estrela no repositório!
+**Adan William Oliveira Santos**, desenvolvedor backend (Java e Spring Boot).
+[GitHub](https://github.com/adanwilliamdev) · [LinkedIn](https://www.linkedin.com/in/adan-william-9593163b7/)
