@@ -18,7 +18,7 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository_owner }}/awosbank
+  IMAGE_NAME: ${{ github.repository_owner }}/carranca-bank
 
 jobs:
   # ---------------------------------------------------------------------------
