@@ -9,8 +9,7 @@ spring:
     username: ${DB_USERNAME:carrancabank}
     password: ${DB_PASSWORD:carrancabank}
     driver-class-name: org.postgresql.Driver
-    # Pool pequeno: em ambiente serverless cada instância abre o próprio pool e bancos gerenciados
-    # (Neon, Supabase) têm limite de conexões. Ajuste por variável se precisar.
+    # Pool pequeno: suficiente para uso local. Ajuste por variável se precisar.
     hikari:
       maximum-pool-size: ${DB_POOL_MAX:5}
       minimum-idle: ${DB_POOL_MIN_IDLE:0}
@@ -45,7 +44,6 @@ carrancabank:
       janela-segundos: ${RATE_LIMIT_JANELA_SEGUNDOS:60}
 
 server:
-  # A plataforma injeta PORT (no Vercel, defina PORT=8080 nas variáveis do projeto)
   port: ${PORT:8080}
   shutdown: graceful
   compression:
@@ -58,7 +56,7 @@ server:
   # Atrás de proxy reverso/load balancer use "framework" para registrar o IP real do cliente na auditoria.
   forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
 
-# Tempo para encerrar requisições em andamento quando o Vercel envia SIGTERM (grace period de 30 s)
+# Tempo para encerrar requisições em andamento ao receber SIGTERM
 spring.lifecycle.timeout-per-shutdown-phase: 20s
 
 management:
@@ -120,9 +118,6 @@ springdoc:
     enabled: false
 
 server:
-  # O Vercel termina o HTTPS e repassa X-Forwarded-*: sem isso o IP da auditoria/rate limit seria o do proxy
-  # e os redirects sairiam como http://
-  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:framework}
   servlet:
     session:
       cookie:
