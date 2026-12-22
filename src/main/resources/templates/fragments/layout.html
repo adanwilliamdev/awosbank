@@ -3,12 +3,12 @@
 <body>
 <!-- NAVBAR -->
 <nav th:fragment="navbar(usuario, active)"
-     class="navbar navbar-expand-lg navbar-awos">
+     class="navbar navbar-expand-lg navbar-carranca">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/dashboard}">
             <span th:replace="~{fragments/layout :: logo(36)}"></span>
             <span class="d-flex flex-column">
-                <span class="brand-text">AWOS<span class="brand-sub">Bank</span></span>
+                <span class="brand-text">Carranca<span class="brand-sub">Bank</span></span>
                 
             </span>
         </a>
@@ -73,9 +73,9 @@
 </nav>
 
 <!-- LOGO: monograma em serifa sobre caixa clara com filete de latão -->
-<span th:fragment="logo(size)" class="awos-logo" role="img" aria-label="AWOS Bank">
+<span th:fragment="logo(size)" class="carranca-logo" role="img" aria-label="Carranca Bank">
     <span class="logo-box" th:style="'width:'+${size}+'px;height:'+${size}+'px;font-size:'+${size * 0.55}+'px'">
-        <span class="logo-mark">A</span>
+        <span class="logo-mark">C</span>
     </span>
 </span>
 
@@ -89,7 +89,7 @@
 <!-- RODAPÉ -->
 <footer th:fragment="footer" class="site-footer">
     <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
-        <div>© 2026 AWOS BANK Inc. Todos os direitos reservados.</div>
+        <div>Carranca Bank · Projeto fictício de estudo. Não informe dados reais.</div>
         <div class="d-flex align-items-center gap-3">
             <span class="ok"><i class="bi bi-lock-fill"></i> Conexão criptografada</span>
             <span class="ok"><i class="bi bi-shield-check"></i> Ambiente monitorado</span>
