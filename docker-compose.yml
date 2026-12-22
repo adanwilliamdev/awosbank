@@ -1,4 +1,4 @@
-# AWOS Bank — PostgreSQL + aplicação.
+# Carranca Bank — PostgreSQL + aplicação.
 #
 #   docker compose up -d --build     # sobe tudo  → http://localhost:8080  (Swagger: /swagger-ui.html)
 #   docker compose up -d db          # só o banco (para rodar a aplicação pela IDE / mvn spring-boot:run)
@@ -8,11 +8,11 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: awosbank-db
+    container_name: carrancabank-db
     environment:
-      POSTGRES_DB: ${DB_NAME:-awosbank}
-      POSTGRES_USER: ${DB_USERNAME:-awosbank}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-awosbank}
+      POSTGRES_DB: ${DB_NAME:-carrancabank}
+      POSTGRES_USER: ${DB_USERNAME:-carrancabank}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-carrancabank}
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"   # só acessível da própria máquina
     volumes:
@@ -26,8 +26,8 @@ services:
 
   app:
     build: .
-    image: ${APP_IMAGE:-awosbank-api:local}
-    container_name: awosbank-app
+    image: ${APP_IMAGE:-carranca-bank-api:local}
+    container_name: carrancabank-app
     depends_on:
       db:
         condition: service_healthy
@@ -35,9 +35,9 @@ services:
       # "dev" semeia o usuário de demonstração e usa cookies sem flag Secure (funciona em http://localhost).
       # Em produção, atrás de HTTPS, use SPRING_PROFILES_ACTIVE=prod (cookie Secure, Swagger desligado).
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
-      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-awosbank}
-      DB_USERNAME: ${DB_USERNAME:-awosbank}
-      DB_PASSWORD: ${DB_PASSWORD:-awosbank}
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-carrancabank}
+      DB_USERNAME: ${DB_USERNAME:-carrancabank}
+      DB_PASSWORD: ${DB_PASSWORD:-carrancabank}
       FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-none}
     ports:
       - "${APP_PORT:-8080}:8080"
