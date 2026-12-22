@@ -30,8 +30,6 @@ Como as carrancas do Rio São Francisco guardam as embarcações, o projeto foi 
   <img src="docs/screenshots/comprovante.png" alt="Comprovante de transferência" width="70%">
 </div>
 
-<sub>Imagens renderizadas a partir dos templates, com dados fictícios. Para capturar da aplicação em execução: <code>node tools/screenshots.mjs</code>.</sub>
-
 ## Funcionalidades
 
 - Abertura e encerramento de conta, com validação de CPF/CNPJ.
@@ -83,7 +81,7 @@ flowchart LR
 
 ## Como executar
 
-Com Docker e Compose v2:
+O projeto roda localmente. Com Docker e Compose v2:
 
 ```bash
 git clone https://github.com/adanwilliamdev/carranca-bank.git
@@ -110,7 +108,7 @@ Copie `.env.example` para `.env` e ajuste.
 | `SPRING_PROFILES_ACTIVE` | `dev` | `prod` desliga o Swagger e a conta de demonstração |
 | `DB_URL` | `jdbc:postgresql://localhost:5432/carrancabank` | URL JDBC |
 | `DB_USERNAME` / `DB_PASSWORD` | `carrancabank` | Obrigatórias em `prod` |
-| `FORWARD_HEADERS_STRATEGY` | `none` (`framework` em `prod`) | IP real atrás de proxy |
+| `FORWARD_HEADERS_STRATEGY` | `none` | Use `framework` somente atrás de um proxy reverso |
 | `SEGURANCA_MAX_TENTATIVAS` | `5` | Falhas até o bloqueio |
 | `RATE_LIMIT_MAX_API` | `120` | Requisições por IP por minuto em `/api` |
 
@@ -137,10 +135,6 @@ mvn verify   # testes e relatório de cobertura em target/site/jacoco
 ```
 
 Os testes de integração com PostgreSQL usam Testcontainers e são pulados sem Docker. O GitHub Actions roda os testes, um smoke test com Docker Compose e publica a imagem no GitHub Container Registry.
-
-## Deploy
-
-A imagem do `Dockerfile` roda em qualquer host de containers, com um PostgreSQL gerenciado. No Vercel (Container Runtime, região `gru1`), defina `PORT=8080`, `SPRING_PROFILES_ACTIVE=prod`, `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`. O rate limit é em memória, então vale por instância.
 
 ## Próximos passos
 
