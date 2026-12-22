@@ -1,5 +1,5 @@
 -- =====================================================================
--- AWOS Bank — schema inicial (PostgreSQL)
+-- Carranca Bank — schema inicial (PostgreSQL)
 -- Espelha as entidades JPA. O Hibernate roda com ddl-auto=validate:
 -- se uma entidade divergir deste script, a aplicação não sobe.
 -- =====================================================================
